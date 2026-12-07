@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Generated data and model artefacts (rebuilt by `make pipeline`)
+data/
+artefacts/
+
+# Web
+web/node_modules/
+web/dist/
+
+# Local configuration
+.env
+*.local
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

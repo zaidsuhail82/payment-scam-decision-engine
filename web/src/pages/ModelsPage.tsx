@@ -184,11 +184,13 @@ function MetricsAblation({ title, m, base }: { title: string; m: ModelMetrics; b
   );
 }
 
+const SHORT: Record<string, string> = { purchase: "Purch.", impersonation: "Imper.", investment: "Invest.", romance: "Rom.", advance_fee: "Adv. fee" };
+
 function Confusion({ labels, matrix }: { labels: string[]; matrix: number[][] }) {
   const max = Math.max(...matrix.flat(), 1);
   return (
     <table className="ledger" style={{ tableLayout: "fixed" }}>
-      <thead><tr><th>True \ predicted</th>{labels.map((l) => <th key={l} className="r">{TYPOLOGY_TITLES[l]}</th>)}</tr></thead>
+      <thead><tr><th>True \ predicted</th>{labels.map((l) => <th key={l} className="r" title={TYPOLOGY_TITLES[l]}>{SHORT[l] ?? l}</th>)}</tr></thead>
       <tbody>
         {matrix.map((row, i) => (
           <tr key={labels[i]}>

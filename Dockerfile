@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm 
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src/ src/
-RUN pip install .
+RUN pip install ".[pipeline]"
 COPY configs/ configs/
 # Simulation and training are deterministic (fixed seeds), so the image always contains the same model.
 RUN interdict simulate --out data/sim && interdict features --data data/sim && interdict train --data data/sim --out artefacts

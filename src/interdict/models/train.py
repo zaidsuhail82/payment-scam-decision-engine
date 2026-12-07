@@ -37,6 +37,7 @@ from ..policy.decide import decide
 from ..policy.optimise import apply_daily_cap, compare_policies, fit_policy
 from ..sim.generator import EPOCH, SimConfig, load
 from ..sim.typologies import TYPOLOGY_NAMES
+from . import policy_inputs
 from .evaluate import (
     day_block_bootstrap,
     expected_calibration_error,
@@ -393,6 +394,7 @@ def run(data_dir: str | Path, out_dir: str | Path, policy_path: str | Path, seed
     # Predictions kept for the policy what-if endpoint and the evaluation notebook.
     report_dir = out_dir / "report"
     report_dir.mkdir(parents=True, exist_ok=True)
+    frames = {}
     for name, mask in (("calibration", cal), ("test", test)):
         frame = pd.DataFrame(
             {
@@ -407,6 +409,8 @@ def run(data_dir: str | Path, out_dir: str | Path, policy_path: str | Path, seed
             }
         )
         frame.to_parquet(report_dir / f"{name}_predictions.parquet", index=False)
+        frames[name] = frame
+    policy_inputs.save(report_dir, frames)
 
     report = {
         "version": version,

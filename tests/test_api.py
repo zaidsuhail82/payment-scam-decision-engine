@@ -135,7 +135,17 @@ def test_model_policy_and_monitoring_endpoints(client):
     assert client.post("/api/v1/policy/what-if", json={"alpha": 2}).status_code == 422
     assert client.post("/api/v1/monitoring/refresh").status_code == 200
     snap = client.get("/api/v1/monitoring").json()
-    assert snap["weeks"] and snap["features"]
+    assert snap["weeks"] and snap["features"] and snap["refresh_enabled"]
+
+
+def test_demo_mode_turns_off_monitoring_refresh(client):
+    settings = client.app.state.settings
+    settings.demo_mode = True
+    try:
+        assert client.post("/api/v1/monitoring/refresh").status_code == 403
+        assert client.get("/api/v1/monitoring").json()["refresh_enabled"] is False
+    finally:
+        settings.demo_mode = False
 
 
 def test_metrics_endpoint_counts_decisions(client):

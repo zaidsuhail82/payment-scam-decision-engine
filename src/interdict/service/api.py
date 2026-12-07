@@ -8,8 +8,6 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-import numpy as np
-import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from sqlalchemy import desc, func, select, text
@@ -17,11 +15,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..logs import get_logger
+from ..models import policy_inputs
 from ..models.registry import ModelBundle
 from ..monitoring.jobs import refresh
 from ..policy.costs import PolicyConfig
 from ..policy.optimise import compare_policies, fit_policy
-from ..sim.typologies import TYPOLOGY_NAMES
 from .db import Customer, Database, Decision, MonitoringSnapshot, Payee
 from .schemas import (
     DecisionDetail,
@@ -278,7 +276,8 @@ def clock(session: SessionDep) -> dict:
 @router.get("/stats/daily", tags=["meta"])
 def daily_stats(session: SessionDep, days: int = Query(35, ge=1, le=120)) -> list[dict]:
     day_col = (
-        func.date_trunc("day", Decision.event_ts)
+        # Bucket by UTC day whatever the session time zone is.
+        func.date_trunc("day", func.timezone("UTC", Decision.event_ts))
         if session.get_bind().dialect.name == "postgresql"
         else func.date(Decision.event_ts)
     )
@@ -305,11 +304,8 @@ def _report(path: str) -> dict:
 
 
 @lru_cache(maxsize=2)
-def _predictions(directory: str) -> tuple[pd.DataFrame, pd.DataFrame]:
-    d = Path(directory)
-    return pd.read_parquet(d / "calibration_predictions.parquet"), pd.read_parquet(
-        d / "test_predictions.parquet"
-    )
+def _policy_inputs(directory: str):
+    return policy_inputs.load(Path(directory))
 
 
 @router.get("/model", tags=["model"])
@@ -354,25 +350,10 @@ def policy_what_if(body: PolicyWhatIf, request: Request) -> dict:
     if body.hold_stop_scale is not None:
         changes["hold_stop"] = {k: min(v * body.hold_stop_scale, 1.0) for k, v in base.hold_stop.items()}
     cfg: PolicyConfig = base.updated(**changes)
-    cal, test = _predictions(str(request.app.state.settings.artefact_dir / "report"))
+    c, t = _policy_inputs(str(request.app.state.settings.artefact_dir / "report"))
     windows = bundle.metadata["windows"]
     n_cal = windows["calibration_days"][1] - windows["calibration_days"][0] + 1
     n_test = windows["test_days"][1] - windows["test_days"][0] + 1
-    pi_cols = [f"pi_{t}" for t in TYPOLOGY_NAMES]
-
-    def arrays(f: pd.DataFrame) -> dict[str, np.ndarray]:
-        return {
-            "p": f["p"].to_numpy(),
-            "pi": f[pi_cols].to_numpy(),
-            "amount": f["amount"].to_numpy(),
-            "vulnerable": f["vulnerable"].to_numpy(),
-            "rules": f["rules"].to_numpy(),
-            "is_scam": f["is_scam"].to_numpy(),
-            "typology_index": f["typology_index"].to_numpy(),
-            "day": f["day"].to_numpy(),
-        }
-
-    c, t = arrays(cal), arrays(test)
     try:
         state, info = fit_policy(cfg, c["p"], c["pi"], c["amount"], c["vulnerable"], c["is_scam"], n_cal)
     except ValueError as exc:
@@ -385,7 +366,7 @@ def policy_what_if(body: PolicyWhatIf, request: Request) -> dict:
 
 
 @router.get("/monitoring", tags=["monitoring"])
-def monitoring(session: SessionDep) -> dict:
+def monitoring(session: SessionDep, request: Request) -> dict:
     snap = session.execute(
         select(MonitoringSnapshot).order_by(desc(MonitoringSnapshot.id)).limit(1)
     ).scalar_one_or_none()
@@ -393,11 +374,16 @@ def monitoring(session: SessionDep) -> dict:
         raise HTTPException(
             status_code=404, detail="No monitoring snapshot yet. POST /api/v1/monitoring/refresh"
         )
-    return snap.payload
+    return {**snap.payload, "refresh_enabled": not request.app.state.settings.demo_mode}
 
 
 @router.post("/monitoring/refresh", tags=["monitoring"])
-def monitoring_refresh(session: SessionDep, scorer: ScorerDep) -> dict:
+def monitoring_refresh(session: SessionDep, scorer: ScorerDep, request: Request) -> dict:
+    if request.app.state.settings.demo_mode:
+        raise HTTPException(
+            status_code=403,
+            detail="Recomputing is turned off in the public demo. The snapshot was built when the demo data was loaded.",
+        )
     snap = refresh(session, scorer.bundle)
     return {"id": snap.id, "created_at": snap.created_at}
 

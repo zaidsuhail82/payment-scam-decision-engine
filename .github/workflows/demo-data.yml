@@ -1,0 +1,49 @@
+name: Load demo data
+
+# Rebuilds the hosted demo's database: simulates the ledger, checks it matches the one the committed
+# model was trained on, then scores the test window and writes it to the database in the
+# DATABASE_URL repository secret. Run it by hand from the Actions tab. It replaces existing data.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-data
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      INTERDICT_DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      INTERDICT_ARTEFACT_DIR: demo/artefacts
+      INTERDICT_LOG_JSON: "false"
+    steps:
+      - name: Check the database secret is set
+        run: |
+          if [ -z "$INTERDICT_DATABASE_URL" ]; then
+            echo "Add a repository secret named DATABASE_URL (Settings, Secrets and variables, Actions)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install ".[pipeline]"
+      - name: Simulate the ledger
+        run: interdict simulate --out data/sim
+      - name: Check it matches the ledger the model was trained on
+        run: |
+          expected=$(cat demo/artefacts/data_fingerprint.txt)
+          actual=$(interdict fingerprint --data data/sim)
+          echo "expected $expected, got $actual"
+          test "$expected" = "$actual"
+      - name: Score the test window and load it
+        run: interdict seed --data data/sim
+      - name: Build the monitoring snapshot
+        run: interdict monitor

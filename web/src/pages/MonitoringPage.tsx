@@ -30,7 +30,9 @@ export function MonitoringPage() {
     <>
       <PageHead num="05" title="Monitoring"
         dek="A weekly job compares live inputs with the calibration window and tracks outcomes as scam reports arrive. It reads only the bank's own records: decisions made and reports received so far."
-        actions={<button className="btn" onClick={refresh} disabled={busy}>{busy ? "Recomputing…" : "Recompute now"}</button>} />
+        actions={m.refresh_enabled
+          ? <button className="btn" onClick={refresh} disabled={busy}>{busy ? "Recomputing…" : "Recompute now"}</button>
+          : <span className="note">Snapshot built when the demo data was loaded</span>} />
       <Figures items={[
         { label: "Weeks monitored", value: String(weeks.length), foot: `${dateOnly(weeks[0].start)} onwards` },
         { label: "Largest input shift", value: top ? fixed(top.peak_psi, 2) : "–", foot: top ? `PSI, ${top.label.toLowerCase()}` : "" },

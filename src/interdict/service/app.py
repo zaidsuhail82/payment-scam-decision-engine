@@ -42,7 +42,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.settings = settings
-        app.state.db = db or Database(settings.database_url)
+        app.state.db = db or Database(settings.database_url, settings.db_pool_size)
         app.state.db.create_all()
         app.state.scorer = Scorer(bundle or ModelBundle.load(settings.artefact_dir / "model"))
         log.info(
@@ -74,7 +74,13 @@ def create_app(
 
     @app.exception_handler(HTTPException)
     async def http_error(_request: Request, exc: HTTPException) -> JSONResponse:
-        titles = {404: "Not found", 409: "Conflict", 422: "Unprocessable request", 503: "Service unavailable"}
+        titles = {
+            403: "Forbidden",
+            404: "Not found",
+            409: "Conflict",
+            422: "Unprocessable request",
+            503: "Service unavailable",
+        }
         return _problem(exc.status_code, titles.get(exc.status_code, "Error"), exc.detail)
 
     @app.exception_handler(RequestValidationError)

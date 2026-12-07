@@ -89,6 +89,35 @@ def _cmd_monitor(args: argparse.Namespace) -> None:
         print(json.dumps({"snapshot": snap.id}))
 
 
+def _cmd_fingerprint(args: argparse.Namespace) -> None:
+    from .sim.generator import fingerprint, load
+
+    print(fingerprint(load(args.data)))
+
+
+def _cmd_export_demo(args: argparse.Namespace) -> None:
+    """Copy what the hosted demo needs to serve: the model bundle, the evaluation report, the policy
+    inputs and the fingerprint of the ledger the model was trained on."""
+    import shutil
+
+    from .models import policy_inputs
+    from .sim.generator import fingerprint, load
+
+    src, out = Path(args.artefacts), Path(args.out)
+    report = src / "report"
+    if not (report / policy_inputs.ARCHIVE).exists():
+        policy_inputs.from_parquet(report)
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(src / "model", out / "model")
+    (out / "report").mkdir(parents=True)
+    for name in ("evaluation.json", policy_inputs.ARCHIVE):
+        shutil.copy2(report / name, out / "report" / name)
+    (out / "data_fingerprint.txt").write_text(fingerprint(load(args.data)) + "\n")
+    size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
+    print(json.dumps({"out": str(out), "bytes": size}))
+
+
 def _cmd_serve(args: argparse.Namespace) -> None:
     import uvicorn
 
@@ -129,6 +158,16 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--artefacts")
     p.add_argument("--database-url")
     p.set_defaults(func=_cmd_monitor)
+
+    p = sub.add_parser("fingerprint", help="print a content hash of the simulated ledger")
+    p.add_argument("--data", default="data/sim")
+    p.set_defaults(func=_cmd_fingerprint)
+
+    p = sub.add_parser("export-demo", help="copy the artefacts the hosted demo serves into demo/artefacts")
+    p.add_argument("--artefacts", default="artefacts")
+    p.add_argument("--data", default="data/sim")
+    p.add_argument("--out", default="demo/artefacts")
+    p.set_defaults(func=_cmd_export_demo)
 
     p = sub.add_parser("serve", help="run the API and web app")
     p.add_argument("--host", default="127.0.0.1")

@@ -9,9 +9,10 @@ venv/
 .coverage
 htmlcov/
 
-# Generated data and model artefacts (rebuilt by `make pipeline`)
-data/
-artefacts/
+# Generated data and model artefacts (rebuilt by `make pipeline`). demo/artefacts is committed:
+# it is the trained model the hosted demo serves.
+/data/
+/artefacts/
 
 # Web
 web/node_modules/

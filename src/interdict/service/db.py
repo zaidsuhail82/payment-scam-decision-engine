@@ -21,7 +21,7 @@ from sqlalchemy import (
     event,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 JSONType = JSON().with_variant(JSONB(), "postgresql")
@@ -116,7 +116,16 @@ class MonitoringSnapshot(Base):
     payload: Mapped[dict] = mapped_column(JSONType)
 
 
-def make_engine(url: str) -> Engine:
+def postgres_connect_args(url: str) -> dict:
+    if "-pooler." in (make_url(url).host or ""):
+        # Neon's pooled endpoint runs PgBouncer in transaction mode, so a session setting or a
+        # prepared statement may not carry over to the next transaction. Skip both: the API converts
+        # every timestamp to UTC itself and names UTC in the one query that groups by day.
+        return {"prepare_threshold": None}
+    return {"options": "-c timezone=UTC"}
+
+
+def make_engine(url: str, pool_size: int = 10) -> Engine:
     if url.startswith("sqlite"):
         engine = create_engine(url, connect_args={"check_same_thread": False})
 
@@ -128,14 +137,19 @@ def make_engine(url: str) -> Engine:
 
         return engine
     return create_engine(
-        url, pool_size=10, max_overflow=10, pool_pre_ping=True, connect_args={"options": "-c timezone=UTC"}
+        url,
+        pool_size=pool_size,
+        max_overflow=pool_size,
+        pool_pre_ping=True,
+        pool_recycle=300,
+        connect_args=postgres_connect_args(url),
     )
 
 
 class Database:
-    def __init__(self, url: str) -> None:
+    def __init__(self, url: str, pool_size: int = 10) -> None:
         self.url = url
-        self.engine = make_engine(url)
+        self.engine = make_engine(url, pool_size)
         self.sessions = sessionmaker(self.engine, expire_on_commit=False)
 
     @property

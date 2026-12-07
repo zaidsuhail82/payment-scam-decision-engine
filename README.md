@@ -132,7 +132,25 @@ For frontend work, run `npm run dev` in `web/`. Vite serves on port 5173 and pro
 | `interdict seed` | Load the test period into the database |
 | `interdict monitor` | Recompute the monitoring snapshot |
 | `interdict serve` | Run the API and the web app |
+| `interdict export-demo` | Copy the model and reports the hosted demo serves into `demo/artefacts` |
+| `interdict fingerprint` | Print a content hash of a simulated ledger |
 | `python scripts/render_evaluation.py` | Regenerate `docs/evaluation.md` from the last run |
+
+### Hosted demo
+
+The hosted demo runs on Vercel with a Neon PostgreSQL database, both on free plans.
+
+- `app.py` is the Vercel entry point. It serves the committed model in `demo/artefacts`, reads the
+  database link from `DATABASE_URL`, and turns on demo mode, which disables the monitoring recompute.
+- `vercel.json` builds the web app and keeps test data and Node modules out of the function.
+- The service installs without `pyarrow` and `scikit-learn` (about 285 MB of packages, under
+  Vercel's 500 MB limit). Those come with the `pipeline` extra, which simulation and training need.
+- The **Load demo data** workflow in GitHub Actions fills the database from the `DATABASE_URL`
+  repository secret. It simulates the ledger, checks its fingerprint against the one the committed
+  model was trained on, then seeds the test window and builds the monitoring snapshot.
+- Neon's pooled endpoint uses PgBouncer in transaction mode. The service detects it and turns off
+  session options and prepared statements. The PostgreSQL tests were also run through a local
+  PgBouncer in transaction mode.
 
 ## Tests
 
@@ -167,6 +185,8 @@ src/interdict/
   service/                 FastAPI app, PostgreSQL schema, scoring transaction, seeding
   cli.py                   command line entry point
 web/                       React and TypeScript interface
+demo/artefacts/            the trained model and reports the hosted demo serves
+app.py, vercel.json        hosted demo entry point and configuration
 tests/                     unit and integration tests
 docs/                      architecture, decision policy, data, API, evaluation, screenshots
 ```

@@ -19,6 +19,7 @@ Two shifts are built in so monitoring has something real to find:
 
 from __future__ import annotations
 
+import hashlib
 import math
 from collections import defaultdict
 from dataclasses import asdict, dataclass
@@ -688,3 +689,23 @@ def load(directory: str) -> SimResult:
         payees=pd.read_parquet(path / "payees.parquet"),
         config=cfg,
     )
+
+
+def fingerprint(result: SimResult) -> str:
+    """Content hash of the ledger. It does not depend on the file format or on how pandas stores
+    timestamps and strings, so two runs of the simulator can be compared across machines."""
+    digest = hashlib.sha256()
+    for name in ("payments", "labels", "customers", "payees"):
+        frame = getattr(result, name)
+        for column in sorted(frame.columns):
+            values = frame[column]
+            if pd.api.types.is_datetime64_any_dtype(values):
+                utc = pd.to_datetime(values, utc=True)
+                data = (utc - pd.Timestamp("1970-01-01", tz="UTC")).dt.total_seconds().to_numpy().tobytes()
+            elif pd.api.types.is_bool_dtype(values) or pd.api.types.is_numeric_dtype(values):
+                data = values.to_numpy(dtype="float64", na_value=np.nan).tobytes()
+            else:
+                data = "\x1f".join("" if pd.isna(v) else str(v) for v in values).encode()
+            digest.update(f"{name}.{column}:".encode())
+            digest.update(data)
+    return digest.hexdigest()[:16]

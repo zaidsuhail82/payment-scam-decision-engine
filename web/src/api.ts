@@ -121,6 +121,7 @@ export interface MonitoringWeek {
 }
 export interface Monitoring {
   generated_at: string; model_version: string; reference_scam_rate: number; alpha: number; reference_window: [number, number];
+  refresh_enabled: boolean;
   features: { feature: string; label: string; peak_psi: number }[];
   weeks: MonitoringWeek[];
   daily: { date: string; payments: number; allow: number; warn: number; hold: number; capacity_downgraded: number; risk_floor: number; reported_scams: number }[];

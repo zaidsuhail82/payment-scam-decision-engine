@@ -142,7 +142,9 @@ The hosted demo runs on Vercel with a Neon PostgreSQL database, both on free pla
 
 - `app.py` is the Vercel entry point. It serves the committed model in `demo/artefacts`, reads the
   database link from `DATABASE_URL`, and turns on demo mode, which disables the monitoring recompute.
-- `vercel.json` builds the web app and keeps test data and Node modules out of the function.
+- `vercel.json` runs `scripts/vercel_build.sh`, which builds the web app and copies the OpenMP
+  runtime that LightGBM links against into the bundle, since Vercel's function runtime lacks it. It
+  also keeps test data and Node modules out of the function.
 - The service installs without `pyarrow` and `scikit-learn` (about 285 MB of packages, under
   Vercel's 500 MB limit). Those come with the `pipeline` extra, which simulation and training need.
 - The **Load demo data** workflow in GitHub Actions fills the database from the `DATABASE_URL`

@@ -14,6 +14,9 @@ htmlcov/
 /data/
 /artefacts/
 
+# OpenMP runtime copied in by the Vercel build (scripts/vercel_build.sh)
+/vendor/
+
 # Web
 web/node_modules/
 web/dist/

@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "cd web && npm ci --no-audit --no-fund && npm run build",
+  "buildCommand": "sh scripts/vercel_build.sh",
   "functions": {
     "app.py": {
       "maxDuration": 60,

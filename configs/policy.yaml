@@ -1,0 +1,39 @@
+# Cost assumptions for the intervention policy, in GBP.
+#
+# These are modelling assumptions, not measured figures. The cap and the 50:50 split follow the
+# Faster Payments APP scam reimbursement rules in force since 7 October 2024. Everything else
+# (friction costs, review cost, how often a warning or a call stops a scam) is an assumption a bank
+# would replace with its own data. The policy page in the web app shows how the decisions change
+# when these numbers change.
+
+reimbursement:
+  cap: 85000              # maximum reimbursement per claim
+  sending_share: 0.5      # sending bank's share of each reimbursed claim
+  reimbursement_rate: 0.9 # share of scam value reimbursed for most customers
+  vulnerable_rate: 1.0    # vulnerable customers are reimbursed in full
+  customer_harm_weight: 0.1  # extra cost per £ lost, for harm to the customer and conduct risk
+
+interventions:
+  warn:
+    friction_cost: 0.5    # cost of showing a warning to a genuine customer
+    stop_rate:            # share of scam payments a tailored warning stops, by typology
+      purchase: 0.30
+      impersonation: 0.20
+      investment: 0.12
+      romance: 0.08
+      advance_fee: 0.25
+  hold:
+    review_cost: 12.0     # analyst time to review a held payment and call the customer
+    friction_cost: 8.0    # cost of delaying a genuine payment (complaints, abandonment)
+    stop_rate:            # share of scam payments a hold and a call stops, by typology
+      purchase: 0.75
+      impersonation: 0.85
+      investment: 0.60
+      romance: 0.45
+      advance_fee: 0.70
+
+capacity:
+  holds_per_day: 6        # analyst capacity for held payments (about 0.15% of daily payments)
+
+risk_control:
+  alpha: 0.10             # target: at most this share of scam payments get no intervention

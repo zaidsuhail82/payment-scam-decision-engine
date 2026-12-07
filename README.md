@@ -1,10 +1,13 @@
-# Interdict
+# Payment Scam Decision Engine
 
-A real-time decision engine for authorised push payment (APP) scams on UK Faster Payments. For each
-outbound payment it estimates the probability of a scam, explains the estimate, and decides whether
-to **allow** the payment, **warn** the customer, or **hold** it for an analyst to call. It does this
-by weighing the bank's expected loss against the cost of interrupting genuine customers, under a
-daily limit on analyst calls and a statistical bound on how many scams pass with no intervention.
+[![CI](https://github.com/zaidsuhail82/payment-scam-decision-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/zaidsuhail82/payment-scam-decision-engine/actions/workflows/ci.yml)
+
+**Interdict** is a real-time decision engine for authorised push payment (APP) scams on UK Faster
+Payments. For each outbound payment it estimates the probability of a scam, explains the estimate,
+and decides whether to **allow** the payment, **warn** the customer, or **hold** it for an analyst
+to call. It does this by weighing the bank's expected loss against the cost of interrupting genuine
+customers, under a daily limit on analyst calls and a statistical bound on how many scams pass with
+no intervention.
 
 It runs end to end on a simulated bank: a synthetic ledger, a feature engine shared by training and
 serving, LightGBM with calibration and TreeSHAP explanations, a FastAPI service on PostgreSQL, a
@@ -87,6 +90,11 @@ What these show, and what they do not:
   policy comparisons are the meaningful part, not the absolute numbers.
 
 ## Running it
+
+```bash
+git clone https://github.com/zaidsuhail82/payment-scam-decision-engine
+cd payment-scam-decision-engine
+```
 
 ### With Docker
 

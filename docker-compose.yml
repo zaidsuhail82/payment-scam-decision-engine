@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: interdict
+      POSTGRES_PASSWORD: interdict
+      POSTGRES_DB: interdict
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interdict"]
+      interval: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  seed:
+    build: .
+    command: ["interdict", "seed", "--data", "data/sim"]
+    environment:
+      INTERDICT_DATABASE_URL: postgresql+psycopg://interdict:interdict@db:5432/interdict
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build: .
+    environment:
+      INTERDICT_DATABASE_URL: postgresql+psycopg://interdict:interdict@db:5432/interdict
+    ports:
+      - "8000:8000"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

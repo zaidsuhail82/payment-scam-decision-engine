@@ -1,3 +1,5 @@
+https://github.com/user-attachments/assets/87761cae-28ad-4aea-9d96-1d9b7ee2b0f1
+
 <p align="center">
   <a href="https://payment-scam-decision-engine.vercel.app"><img src="docs/banner.svg" alt="Payment Scam Decision Engine. Scores every UK Faster Payment for scam risk, then lets it through, warns the customer or holds it for a call." width="100%"></a>
 </p>
@@ -8,11 +10,6 @@
   <a href="docs/architecture.md">Architecture</a> &nbsp;|&nbsp;
   <a href="docs/decision-policy.md">Decision policy</a> &nbsp;|&nbsp;
   <a href="docs/evaluation.md">Evaluation</a>
-</p>
-
-<p align="center">
-  <a href="docs/how-it-works.mp4"><img src="docs/how-it-works.jpg" alt="Watch how it works, 90 seconds" width="78%"></a><br>
-  <sub><b>Watch how it works</b> (90 seconds)</sub>
 </p>
 
 <p align="center">

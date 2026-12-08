@@ -107,6 +107,7 @@ def create_app(
             candidate = (web_dir / path).resolve()
             if path and candidate.is_file() and web_dir.resolve() in candidate.parents:
                 return FileResponse(candidate)
-            return FileResponse(web_dir / "index.html")
+            # The page names hashed asset files, so it must not be cached past a new deployment.
+            return FileResponse(web_dir / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app

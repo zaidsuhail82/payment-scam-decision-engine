@@ -1,6 +1,10 @@
 https://github.com/user-attachments/assets/87761cae-28ad-4aea-9d96-1d9b7ee2b0f1
 
 <p align="center">
+  <a href="https://payment-scam-decision-engine.vercel.app"><img src="docs/live-demo-button.svg" alt="Live demo: open the fraud team's app" width="360"></a>
+</p>
+
+<p align="center">
   <a href="https://payment-scam-decision-engine.vercel.app"><img src="docs/banner.svg" alt="Payment Scam Decision Engine. Scores every UK Faster Payment for scam risk, then lets it through, warns the customer or holds it for a call." width="100%"></a>
 </p>
 

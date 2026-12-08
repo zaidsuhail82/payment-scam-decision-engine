@@ -1,6 +1,18 @@
-# Payment Scam Decision Engine
+<p align="center">
+  <a href="https://payment-scam-decision-engine.vercel.app"><img src="docs/banner.svg" alt="Payment Scam Decision Engine. Scores every UK Faster Payment for scam risk, then lets it through, warns the customer or holds it for a call." width="100%"></a>
+</p>
 
-[![CI](https://github.com/zaidsuhail82/payment-scam-decision-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/zaidsuhail82/payment-scam-decision-engine/actions/workflows/ci.yml)
+<p align="center">
+  <a href="https://payment-scam-decision-engine.vercel.app"><b>Live demo</b></a> &nbsp;|&nbsp;
+  <a href="#try-it">Try it</a> &nbsp;|&nbsp;
+  <a href="docs/architecture.md">Architecture</a> &nbsp;|&nbsp;
+  <a href="docs/decision-policy.md">Decision policy</a> &nbsp;|&nbsp;
+  <a href="docs/evaluation.md">Evaluation</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/zaidsuhail82/payment-scam-decision-engine/actions/workflows/ci.yml"><img src="https://github.com/zaidsuhail82/payment-scam-decision-engine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
 
 **Interdict** is a real-time decision engine for authorised push payment (APP) scams on UK Faster
 Payments. For each outbound payment it estimates the probability of a scam, explains the estimate,
@@ -17,6 +29,16 @@ monitoring job and a React interface for analysts.
 
 This is an independent engineering project. It is not affiliated with or endorsed by any bank, and
 every customer and payment in it is synthetic.
+
+## Try it
+
+The [live demo](https://payment-scam-decision-engine.vercel.app) runs on a simulated bank with 12,000 customers. The first visit after a quiet spell takes a few seconds while the server and database wake up.
+
+1. **Review queue.** The front page lists the payments the policy held or warned on during the last five weeks of the simulation. The bars show what the policy did each day.
+2. **One decision.** Open any held payment. It shows the scam probability, the reasons in plain English, the expected cost of each action and the customer's recent payments.
+3. **Score a payment yourself.** Go to *Score*, pick a preset such as *Safe account transfer* or *Usual payee*, change the amount, the payee or whether the customer is on a call, and press *Score*. The decision is saved, so it appears in the queue.
+4. **Change the policy.** On *Policy*, change the number of analyst calls per day or the cost assumptions. The policy is refitted and replayed on the test period.
+5. **Check the model and drift.** *Models* compares the rules, logistic regression and LightGBM. *Monitoring* tracks input drift and scam reports week by week, including the shifts the simulation introduces near the end.
 
 ## Why this problem
 

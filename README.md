@@ -1,7 +1,7 @@
 https://github.com/user-attachments/assets/87761cae-28ad-4aea-9d96-1d9b7ee2b0f1
 
 <p align="center">
-  <a href="https://payment-scam-decision-engine.vercel.app"><img src="docs/live-demo-button.svg" alt="Live demo: open the fraud team's app" width="360"></a>
+  <a href="https://payment-scam-decision-engine.vercel.app"><img src="docs/live-demo.svg" alt="Live demo: open the fraud team's app" width="380"></a>
 </p>
 
 <p align="center">

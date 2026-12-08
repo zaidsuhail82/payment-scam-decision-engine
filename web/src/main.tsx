@@ -11,6 +11,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/layout";
+import { CustomerPage } from "./pages/CustomerPage";
 import { DecisionPage } from "./pages/DecisionPage";
 import { ModelsPage } from "./pages/ModelsPage";
 import { MonitoringPage } from "./pages/MonitoringPage";
@@ -29,6 +30,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="policy" element={<PolicyPage />} />
           <Route path="models" element={<ModelsPage />} />
           <Route path="monitoring" element={<MonitoringPage />} />
+          <Route path="customer" element={<CustomerPage />} />
           <Route path="*" element={<div className="empty">Nothing at this address.</div>} />
         </Route>
       </Routes>

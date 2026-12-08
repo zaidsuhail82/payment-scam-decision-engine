@@ -233,3 +233,50 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
   .ledger .hide-sm { display: none; }
   .ledger { font-size: 12.5px; }
 }
+
+/* Customer view: a made-up bank's app on a phone, with the bank's context on either side. */
+.cust { display: grid; grid-template-columns: minmax(0, 1fr) 340px minmax(0, 1fr); gap: 36px; align-items: start; }
+.cust-side { min-width: 0; }
+.story-list { display: grid; gap: 10px; }
+.story { text-align: left; background: var(--paper-raised); border: 1px solid var(--rule); padding: 12px 14px; cursor: pointer; display: grid; gap: 4px; font: inherit; color: var(--ink); }
+.story:hover { border-color: var(--ink); }
+.story b { font-weight: 600; font-size: 14px; }
+.story span { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.cust .toggle { display: flex; gap: 8px; align-items: center; padding: 8px 0; font-size: 14px; border: 0; }
+.phone-wrap { display: flex; justify-content: center; }
+.phone { width: 320px; height: 640px; border-radius: 40px; background: #f7f7f5; border: 10px solid #15181c; position: relative; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 18px 40px rgba(21, 24, 28, 0.18); font-family: var(--sans); }
+.phone-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 110px; height: 22px; background: #15181c; border-radius: 0 0 14px 14px; z-index: 2; }
+.app-bar { background: #1f4d45; color: #fff; padding: 36px 20px 16px; display: flex; justify-content: space-between; align-items: baseline; }
+.app-brand { font-family: var(--serif); font-size: 21px; font-weight: 500; }
+.app-user { font-size: 13px; opacity: 0.8; }
+.app-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; font-size: 14px; color: #1d2124; }
+.app-center { align-items: center; justify-content: center; text-align: center; }
+.app-account { background: #fff; border: 1px solid #e3e3df; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; font-size: 13px; color: #555; }
+.app-account b { color: #1d2124; font-size: 15px; }
+.app-h { font-size: 19px; margin: 6px 0 0; font-weight: 600; }
+.app-seg { display: grid; grid-template-columns: 1fr 1fr; background: #ebebe7; border-radius: 10px; padding: 3px; }
+.app-seg button { border: 0; background: none; padding: 8px; border-radius: 8px; font: inherit; font-size: 13px; color: #555; cursor: pointer; }
+.app-seg button.on { background: #fff; color: #1d2124; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.app-field { display: grid; gap: 5px; font-size: 12px; color: #666; }
+.app-field input, .app-field select { font: inherit; font-size: 15px; color: #1d2124; padding: 10px 12px; border: 1px solid #d9d9d4; border-radius: 10px; background: #fff; width: 100%; box-sizing: border-box; }
+.app-money { display: flex; align-items: center; border: 1px solid #d9d9d4; border-radius: 10px; background: #fff; padding-left: 12px; }
+.app-money span { font-size: 18px; color: #1d2124; }
+.app-money input { border: 0; font-size: 20px; font-weight: 600; }
+.app-send { margin-top: auto; background: #1f4d45; color: #fff; border: 0; border-radius: 12px; padding: 14px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.app-send:disabled { opacity: 0.4; cursor: not-allowed; }
+.app-plain { background: none; border: 1px solid #c9c9c4; border-radius: 12px; padding: 12px; font: inherit; font-size: 14px; cursor: pointer; color: #1d2124; width: 100%; }
+.app-spinner { width: 34px; height: 34px; border: 3px solid #dfe6e4; border-top-color: #1f4d45; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.app-badge { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 700; color: #fff; }
+.app-badge.ok { background: var(--allow); }
+.app-badge.hold { background: var(--hold); }
+.app-warn { background: #fbf3e2; }
+.app-warn .app-h { color: #7a4c08; }
+.app-hold { align-items: center; text-align: center; justify-content: center; }
+.app-small { font-size: 12px; color: #666; line-height: 1.5; }
+.behind-action { font-family: var(--mono); font-size: 22px; font-weight: 500; letter-spacing: 2px; margin: 0 0 6px; }
+.behind-action.allow { color: var(--allow); }
+.behind-action.warn { color: var(--warn); }
+.behind-action.hold { color: var(--hold); }
+.behind-reasons { padding-left: 18px; margin: 10px 0 16px; font-size: 14px; line-height: 1.5; }
+@media (max-width: 1180px) { .cust { grid-template-columns: 1fr; } .phone-wrap { order: -1; } }

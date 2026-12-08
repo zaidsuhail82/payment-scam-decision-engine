@@ -19,6 +19,7 @@ const NAV = [
   { to: "/policy", num: "03", label: "Decision policy" },
   { to: "/models", num: "04", label: "Models" },
   { to: "/monitoring", num: "05", label: "Monitoring" },
+  { to: "/customer", num: "06", label: "Customer view" },
 ];
 
 export function Layout() {

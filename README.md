@@ -25,7 +25,7 @@ It runs end to end on a simulated bank: a synthetic ledger, a feature engine sha
 serving, LightGBM with calibration and TreeSHAP explanations, a FastAPI service on PostgreSQL, a
 monitoring job and a React interface for analysts.
 
-![Review queue](docs/screenshots/queue.png)
+![A walkthrough of the app: the review queue, a held payment, the customer view and the decision policy](docs/walkthrough.gif)
 
 This is an independent engineering project. It is not affiliated with or endorsed by any bank, and
 every customer and payment in it is synthetic.
@@ -36,9 +36,10 @@ The [live demo](https://payment-scam-decision-engine.vercel.app) runs on a simul
 
 1. **Review queue.** The front page lists the payments the policy held or warned on during the last five weeks of the simulation. The bars show what the policy did each day.
 2. **One decision.** Open any held payment. It shows the scam probability, the reasons in plain English, the expected cost of each action and the customer's recent payments.
-3. **Score a payment yourself.** Go to *Score*, pick a preset such as *Safe account transfer* or *Usual payee*, change the amount, the payee or whether the customer is on a call, and press *Score*. The decision is saved, so it appears in the queue.
-4. **Change the policy.** On *Policy*, change the number of analyst calls per day or the cost assumptions. The policy is refitted and replayed on the test period.
-5. **Check the model and drift.** *Models* compares the rules, logistic regression and LightGBM. *Monitoring* tracks input drift and scam reports week by week, including the shifts the simulation introduces near the end.
+3. **See it as a customer.** Open *Customer view*, pick a story such as *A caller says your account is at risk*, and press *Send* in the made-up bank's app. You see what the customer would see (sent, a scam warning, or a hold with a call to come), and next to it the decision, its reasons and a link to the fraud team's view.
+4. **Score a payment yourself.** Go to *Score*, pick a preset such as *Safe account transfer* or *Usual payee*, change the amount, the payee or whether the customer is on a call, and press *Score*. The decision is saved, so it appears in the queue.
+5. **Change the policy.** On *Policy*, change the number of analyst calls per day or the cost assumptions. The policy is refitted and replayed on the test period.
+6. **Check the model and drift.** *Models* compares the rules, logistic regression and LightGBM. *Monitoring* tracks input drift and scam reports week by week, including the shifts the simulation introduces near the end.
 
 ## Why this problem
 

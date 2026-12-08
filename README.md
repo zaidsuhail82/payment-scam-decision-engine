@@ -11,6 +11,11 @@
 </p>
 
 <p align="center">
+  <a href="docs/how-it-works.mp4"><img src="docs/how-it-works.jpg" alt="Watch how it works, 90 seconds" width="78%"></a><br>
+  <sub><b>Watch how it works</b> (90 seconds)</sub>
+</p>
+
+<p align="center">
   <a href="https://github.com/zaidsuhail82/payment-scam-decision-engine/actions/workflows/ci.yml"><img src="https://github.com/zaidsuhail82/payment-scam-decision-engine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 

@@ -44,6 +44,32 @@ def _chunks(rows: list[dict], size: int = 5000):
         yield rows[i : i + size]
 
 
+def _bulk(db: Database, model, rows: list[dict], chunk: int = 10_000) -> None:
+    """Write rows in chunks, each in its own transaction. PostgreSQL gets COPY, which is far faster
+    than INSERT over a slow link; SQLite (the tests) gets plain inserts."""
+    if not rows:
+        return
+    table = model.__table__
+    if not db.is_postgres:
+        with db.session() as s:
+            for part in _chunks(rows, chunk):
+                s.execute(insert(model), part)
+        return
+    from psycopg.types.json import Jsonb
+
+    columns = list(rows[0])
+    statement = f"COPY {table.name} ({', '.join(columns)}) FROM STDIN"
+    for n, part in enumerate(_chunks(rows, chunk), start=1):
+        with db.engine.begin() as conn:
+            raw = conn.connection.driver_connection
+            with raw.cursor() as cur, cur.copy(statement) as copy:
+                for row in part:
+                    copy.write_row(
+                        [Jsonb(v) if isinstance(v, (dict, list)) else v for v in (row[c] for c in columns)]
+                    )
+        log.info("seed_write", table=table.name, rows=min(n * chunk, len(rows)), of=len(rows))
+
+
 def seed(db: Database, bundle: ModelBundle, data_dir: str, start_day: int | None = None) -> dict:
     started = time.time()
     sim = load(data_dir)
@@ -56,32 +82,34 @@ def seed(db: Database, bundle: ModelBundle, data_dir: str, start_day: int | None
     Base.metadata.create_all(db.engine)
 
     profiles = profiles_from_customers(customers)
-    with db.session() as s:
-        s.execute(
-            insert(Customer),
-            [
-                {
-                    "customer_id": cid,
-                    "display_name": display_name(cid),
-                    "age_band": prof[0],
-                    "vulnerable": prof[1],
-                    "tenure_start": prof[2],
-                }
-                for cid, prof in profiles.items()
-            ],
-        )
-        for chunk in _chunks(
-            [
-                {
-                    "payee_id": r.payee_id,
-                    "name": r.name,
-                    "confidence": None if pd.isna(r.confidence) else float(r.confidence),
-                }
-                for r in payees.itertuples()
-            ],
-            20000,
-        ):
-            s.execute(insert(Payee), chunk)
+    _bulk(
+        db,
+        Customer,
+        [
+            {
+                "customer_id": cid,
+                "display_name": display_name(cid),
+                "age_band": prof[0],
+                "vulnerable": prof[1],
+                "tenure_start": prof[2],
+            }
+            for cid, prof in profiles.items()
+        ],
+    )
+    _bulk(
+        db,
+        Payee,
+        [
+            {
+                "payee_id": r.payee_id,
+                "name": r.name,
+                "confidence": None if pd.isna(r.confidence) else float(r.confidence),
+            }
+            for r in payees.itertuples()
+        ],
+        50_000,
+    )
+    log.info("seed_step", step="customers and payees written", seconds=round(time.time() - started, 1))
 
     engine = FeatureEngine(profiles)
     rows: list[list[float]] = []
@@ -91,6 +119,7 @@ def seed(db: Database, bundle: ModelBundle, data_dir: str, start_day: int | None
         features = engine.process(event)
         if in_window:
             rows.append(features)
+    log.info("seed_step", step="ledger replayed", seconds=round(time.time() - started, 1))
     window = payments[seed_mask].reset_index(drop=True)
     window_labels = labels[seed_mask].reset_index(drop=True)
     X = np.asarray(rows, dtype=np.float64)
@@ -213,26 +242,28 @@ def seed(db: Database, bundle: ModelBundle, data_dir: str, start_day: int | None
                     review_note="Customer verified the payee independently. Payment released.",
                 )
 
-    with db.session() as s:
-        for chunk in _chunks(decision_rows, 4000):
-            s.execute(insert(Decision), chunk)
-        s.execute(insert(Outcome), list(outcome_rows.values())) if outcome_rows else None
-        state_time = now
-        for chunk in _chunks(
-            [
-                {"customer_id": cid, "state": st.to_dict(), "updated_at": state_time}
-                for cid, st in engine.customers.items()
-            ]
-        ):
-            s.execute(insert(CustomerStateRow), chunk)
-        for chunk in _chunks(
-            [
-                {"payee_id": pid, "state": st.to_dict(), "updated_at": state_time}
-                for pid, st in engine.payees.items()
-            ],
-            10000,
-        ):
-            s.execute(insert(PayeeStateRow), chunk)
+    log.info("seed_step", step="test window scored", seconds=round(time.time() - started, 1))
+    _bulk(db, Decision, decision_rows)
+    _bulk(db, Outcome, list(outcome_rows.values()))
+    state_time = now
+    _bulk(
+        db,
+        CustomerStateRow,
+        [
+            {"customer_id": cid, "state": st.to_dict(), "updated_at": state_time}
+            for cid, st in engine.customers.items()
+        ],
+    )
+    _bulk(
+        db,
+        PayeeStateRow,
+        [
+            {"payee_id": pid, "state": st.to_dict(), "updated_at": state_time}
+            for pid, st in engine.payees.items()
+        ],
+        50_000,
+    )
+    log.info("seed_step", step="decisions and state written", seconds=round(time.time() - started, 1))
     with db.session() as s:
         refresh(s, bundle)
 

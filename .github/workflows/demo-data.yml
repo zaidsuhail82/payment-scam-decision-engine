@@ -2,7 +2,8 @@ name: Load demo data
 
 # Rebuilds the hosted demo's database: simulates the ledger, checks it matches the one the committed
 # model was trained on, then scores the test window and writes it to the database in the
-# DATABASE_URL repository secret. Run it by hand from the Actions tab. It replaces existing data.
+# DATABASE_URL repository secret, using COPY in chunks so a slow link to the database stays quick.
+# Run it by hand from the Actions tab. It replaces existing data.
 
 on:
   workflow_dispatch:
@@ -22,6 +23,7 @@ jobs:
       INTERDICT_DATABASE_URL: ${{ secrets.DATABASE_URL }}
       INTERDICT_ARTEFACT_DIR: demo/artefacts
       INTERDICT_LOG_JSON: "false"
+      PYTHONUNBUFFERED: "1"
     steps:
       - name: Check the database secret is set
         run: |
@@ -43,7 +45,5 @@ jobs:
           actual=$(interdict fingerprint --data data/sim)
           echo "expected $expected, got $actual"
           test "$expected" = "$actual"
-      - name: Score the test window and load it
+      - name: Score the test window, load it and build the monitoring snapshot
         run: interdict seed --data data/sim
-      - name: Build the monitoring snapshot
-        run: interdict monitor
